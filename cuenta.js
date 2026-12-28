@@ -1,6 +1,16 @@
 // Guarda las rondas por alumno. La sesión se abre en la página principal y aquí se reutiliza.
 const Cuenta=(()=>{
- let sb=null,id="local",apodo="",aviso="",cambio=()=>{};
+ let sb=null,id="local",apodo="",aviso="",cambio=()=>{},perfil={};
+ const NIVEL={"5p":0,"6p":1,"1s":2,"2s":3};
+ // Tipo de cuenta y curso que puso el papá. Se recuerda para cuando no hay internet.
+ async function cargarPerfil(){
+  const k="mate:perfil:"+id;
+  try{
+   const r=await sb.from("cuentas").select("rol,nivel,es_admin").eq("id",id).maybeSingle();
+   if(r.error)throw r.error;
+   perfil=r.data||{};localStorage.setItem(k,JSON.stringify(perfil));
+  }catch(e){try{perfil=JSON.parse(localStorage.getItem(k))||{}}catch(x){}}
+ }
  try{sb=window.supabase.createClient("https://oizeqtqtycwjdfsuqzom.supabase.co","sb_publishable_xFpOggjuQgqyo9Zgh63Nnw_ZYV11I-s")}catch(e){}
  const clave=()=>"mate:datos:"+id;
  const leer=()=>{try{return JSON.parse(localStorage.getItem(clave()))||{records:{},rondas:[]}}catch(e){return{records:{},rondas:[]}}};
@@ -30,13 +40,16 @@ const Cuenta=(()=>{
  });
  window.addEventListener("online",sincronizar);
  return{
+  // Curso fijo del alumno (0 a 3), o null si puede elegir (adultos o sin cuenta).
+  nivelFijo:()=>perfil.rol==="alumno"&&perfil.nivel in NIVEL?NIVEL[perfil.nivel]:null,
   record:k=>leer().records[k],
   texto:()=>id==="local"?"Sin cuenta: los récords quedan solo en este dispositivo. Para guardar tu avance, entra en la página principal.":`👤 ${apodo}${aviso}`,
   guardar(ronda){escribir(juntar(leer(),{records:{[ronda.nivel+":"+ronda.tema]:ronda.bien},rondas:[ronda]}));sincronizar()},
   async iniciar(alCambiar){
    cambio=alCambiar;
    try{const {data}=await sb.auth.getSession();const u=data&&data.session&&data.session.user;
-    if(u){id=u.id;apodo=(u.user_metadata&&u.user_metadata.nickname)||"Mi cuenta";cambio();await sincronizar()}}catch(e){}
+    if(u){id=u.id;apodo=(u.user_metadata&&u.user_metadata.nickname)||"Mi cuenta";await cargarPerfil();cambio();await sincronizar()}}catch(e){}
+   cambio();
   }
  };
 })();

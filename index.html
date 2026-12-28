@@ -40,6 +40,7 @@ const btn=(textContent,onclick,className)=>el("button",{type:"button",textConten
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const sel=Object.assign({nivel:1,tema:"mezclado",papel:"carta"},rd("mate:eleccion"));
 const PAPEL={carta:{w:215.9,h:279.4,size:"letter"},a4:{w:210,h:297,size:"A4"}};
+let enMenu=true;
 const semilla=()=>1000+Math.floor(Math.random()*9000);
 function lista(id,etiqueta,opciones){
  const s=el("select",{id});opciones.forEach(([v,t])=>s.add(new Option(t,v)));s.value=sel[id];
@@ -48,16 +49,18 @@ function lista(id,etiqueta,opciones){
 }
 const recordKey=()=>`${sel.nivel}:${sel.tema}`;
 function menu(){
- $("vista").replaceChildren();
+ $("vista").replaceChildren();enMenu=true;
+ const fijo=Cuenta.nivelFijo();if(fijo!==null)sel.nivel=fijo;
  const r=Cuenta.record(recordKey()),num=el("input",{id:"num",type:"number",min:1000,max:9999,value:semilla()});
  $("app").replaceChildren(
   el("p",{},el("a",{href:"/",textContent:"← Todos los cursos"})),
   el("h1",{textContent:"🔢 Curso de Matemáticas"}),
   el("p",{className:"tip",textContent:Cuenta.texto()}),
-  ...lista("nivel","Tu curso",NIVELES.map((t,i)=>[i,t])),
+  ...(fijo===null?lista("nivel","Tu curso",NIVELES.map((t,i)=>[i,t])):[el("p",{},el("strong",{textContent:"Tu curso: "+NIVELES[fijo]}))]),
   ...lista("tema","Tema",Object.entries(TEMAS).map(([k,v])=>[k,v[0]])),
   btn("▶️ Practicar en pantalla (10 ejercicios)",jugar),
-  btn("🎓 Examen con certificado (6.º de primaria)",()=>{location.href="examen.html"},"sec"),
+  // El examen de hoy es de 6.º de primaria: no se muestra a alumnos de otro curso.
+  ...(fijo===null||fijo===1?[btn("🎓 Examen con certificado (6.º de primaria)",()=>{location.href="examen.html"},"sec")]:[]),
   el("p",{className:"tip",textContent:r!=null?`🏆 Tu récord aquí: ${r}/10`:"Todavía no tienes récord en este tema."}),
   el("h2",{textContent:"Hoja para imprimir"}),
   ...lista("papel","Papel de tu impresora",[["carta","Carta"],["a4","A4"]]),
@@ -65,6 +68,7 @@ function menu(){
   btn("📄 Preparar hoja de 20",()=>hoja(Math.min(9999,Math.max(1000,Math.floor(+num.value)||semilla()))),"sec"));
 }
 function jugar(){
+ enMenu=false;
  const lote=tanda(sel.tema,sel.nivel,10,semilla()*7919+Date.now()%7919),fallos=[];let i=0,bien=0;
  const paso=()=>{
   if(i>=lote.length){
@@ -95,6 +99,7 @@ function jugar(){
  paso();
 }
 function hoja(n){
+ enMenu=false;
  const p=PAPEL[sel.papel],lote=tanda(sel.tema,sel.nivel,20,n);
  $("papelcss").textContent=`@page{size:${p.size};margin:0}`;
  const titulo=`Matemáticas · ${NIVELES[sel.nivel]} · ${TEMAS[sel.tema][0]} · Hoja ${n}`;
@@ -106,8 +111,8 @@ function hoja(n){
   pagina(el("h2",{textContent:"Respuestas · "+titulo}),respuestas));
  $("app").replaceChildren(btn("← Menú",menu,"sec"),btn("🖨️ Imprimir",()=>window.print()),el("p",{className:"tip",textContent:"Imprime al 100 %. La segunda página tiene las respuestas: sepárala antes de resolver."}));
 }
-Cuenta.iniciar(()=>{if(!$("vista").hasChildNodes()&&$("nivel"))menu()});
-menu();
+$("app").replaceChildren(el("p",{textContent:"Cargando…"}));
+Cuenta.iniciar(()=>{if(enMenu)menu()});
 </script>
 </body>
 </html>
