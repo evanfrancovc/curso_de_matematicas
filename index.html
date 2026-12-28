@@ -26,9 +26,12 @@ a{color:#5b45e0}
 svg{fill:none;stroke:#221d3f;stroke-width:1.4;stroke-linejoin:round}
 svg text{fill:#221d3f;stroke:none;font:600 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
 svg .f{fill:#ebe7ff}svg .b{fill:#b9aef7}svg .g{stroke:#cfcbe0;stroke-width:.5}svg .d{stroke-dasharray:3 2.5}svg .n{fill:#221d3f;stroke:none}svg .sin{fill:#ebe7ff;stroke:none}
-.card svg{display:block;width:100%;max-width:330px;margin:8px auto 0}
+.card svg{display:block;overflow:visible;width:100%;max-width:330px;margin:8px auto 0}
 .etiqueta{display:inline-block;background:#fff3d6;border-radius:8px;padding:2px 8px;font-size:14px;margin:0 0 8px}
 summary{cursor:pointer;font-weight:600}
+.leccion p,.leccion li{line-height:1.5}.leccion ol,.leccion ul{padding-left:22px}.leccion a{display:inline-block;padding:8px 0;overflow-wrap:anywhere}
+.ejemplo{border-top:2px solid #dad5f5}.ejemplo summary{padding:12px 0}
+.temas{display:flex;flex-wrap:wrap;gap:0 8px}.temas button{width:auto}
 .resp li{font-size:13px}
 #vista{overflow-x:auto}#vista:empty{display:none}
 @media print{body{background:#fff;padding:0}.panel{display:none}#vista{overflow:visible}.hoja{margin:0;box-shadow:none;min-height:0;break-after:page}.hoja:last-child{break-after:auto}}
@@ -46,6 +49,11 @@ a[href="/"]{display:inline-block;padding:12px 0}
 <script src="algebra.js"></script>
 <script src="datos.js"></script>
 <script src="explicaciones.js"></script>
+<script src="lecciones/numeros.js"></script>
+<script src="lecciones/algebra.js"></script>
+<script src="lecciones/geometria.js"></script>
+<script src="lecciones/datos.js"></script>
+<script src="lecciones/enlaces.js"></script>
 <script src="/supabase.js"></script>
 <script src="/comun/v1/avance.js"></script>
 <script>
@@ -104,8 +112,8 @@ function menu(){
   ...lista("nivel",fijo===null?"Tu curso":"Curso para practicar",[["",niveles]]),
   ...(fijo!==null&&fijo!==sel.nivel?[el("p",{className:"tip",textContent:`Estás practicando en otro curso. El tuyo es ${NIVELES[fijo]}.`}),btn("⭐ Volver a mi curso",()=>{sel.nivel=fijo;wr("mate:eleccion",sel);menu()},"sec")]:[]),
   ...lista("tema","Tema",grupos()),
-  ...explicacion(),
-  btn("▶️ Practicar en pantalla (10 ejercicios)",jugar),
+  ...aprende(),
+  Object.assign(btn("▶️ Practicar en pantalla (10 ejercicios)",jugar),{id:"practicar"}),
   btn("🎓 Examen con certificado",()=>{location.href="/examen.html?curso=matematicas"},"sec"),
   el("p",{className:"tip",textContent:r!=null?`🏆 Tu récord aquí: ${r}/10`:"Todavía no tienes récord en este tema."}),
   el("h2",{textContent:"Hoja para imprimir"}),
@@ -113,15 +121,26 @@ function menu(){
   el("label",{htmlFor:"num",textContent:"Número de hoja (el mismo número repite la misma hoja)"}),num,
   btn("📄 Preparar hoja de 20",()=>hoja(Math.min(9999,Math.max(1000,Math.floor(+num.value)||semilla()))),"sec"));
 }
-// Lo que hay que recordar del tema, con un ejemplo resuelto.
-function explicacion(){
- const i=(IDEAS[sel.tema]||{})[sel.nivel];if(!i)return[];
- const e=tanda(sel.tema,sel.nivel,1,semilla())[0];
- return[el("details",{className:"card"},el("summary",{textContent:"📘 Qué recordar, con un ejemplo"}),
-  el("ul",{},...i.slice(1).map(t=>el("li",{textContent:t}))),
-  el("p",{},el("strong",{textContent:"Ejemplo: "}),e.t),...(e.fig?[dibujar(e.fig)]:[]),
-  el("p",{textContent:`💡 ${e.exp} Respuesta: ${respuesta(e)}`}),
-  el("p",{className:"tip",textContent:"De dónde sale: "+i[0]+"."}))];
+// La lección del tema elegido: explicación, ejemplos, errores comunes, resumen y enlaces. Está en lecciones/.
+function aprende(){
+ const l=(LECCIONES[sel.tema]||{})[sel.nivel];
+ if(!l)return[el("section",{className:"card"},el("h2",{textContent:"📘 Aprende antes de practicar"}),
+  el("p",{textContent:"Elige un tema para ver su lección, con ejemplos resueltos paso a paso:"}),
+  el("div",{className:"temas"},...grupos().slice(1).flatMap(g=>g[1]).map(([k,t])=>btn(t,()=>{sel.tema=k;wr("mate:eleccion",sel);menu();$("leccion").scrollIntoView()},"sec"))))];
+ const [origen,...ideas]=IDEAS[sel.tema][sel.nivel];
+ const ejemplo=({t,r,fig,pasos},i)=>el("details",{className:"ejemplo",open:i===0},el("summary",{textContent:`${i+1}. ${t}`}),...(fig?[dibujar(fig)]:[]),
+  el("ol",{},...pasos.map(x=>el("li",{textContent:x}))),el("p",{},"Respuesta: ",el("strong",{textContent:r})));
+ return[el("section",{className:"card leccion",id:"leccion"},
+  el("h2",{textContent:`📘 Aprende: ${TEMAS[sel.tema][0]}`}),
+  el("p",{},el("a",{href:"#practicar",textContent:"¿Ya lo sabes? Ir a practicar ↓"})),
+  ...l.exp.map(x=>x.p?dibujar(x):el("p",{textContent:x})),
+  el("h3",{textContent:"✏️ Ejemplos paso a paso"}),el("p",{className:"tip",textContent:"Toca un ejemplo para abrirlo. Intenta resolverlo antes de mirar los pasos."}),...l.ej.map(ejemplo),
+  el("h3",{textContent:"⚠️ Errores comunes"}),el("ul",{},...l.ojo.map(([mal,bien])=>el("li",{},el("p",{textContent:"❌ "+mal}),el("p",{textContent:"✅ "+bien})))),
+  el("h3",{textContent:"📌 Para recordar"}),el("ul",{},...ideas.map(t=>el("li",{textContent:t}))),
+  el("h3",{textContent:"🔗 Para profundizar"}),
+  el("ul",{},...ENLACES[sel.tema].filter(e=>e[0].includes(sel.nivel)).map(([,href,t])=>el("li",{},el("a",{href,target:"_blank",rel:"noopener noreferrer",textContent:t}),` (${new URL(href).hostname.replace("www.","")})`))),
+  el("p",{className:"tip",textContent:"Son páginas gratuitas de otros sitios y se abren aparte. Pueden mostrar publicidad: si algo te pide datos o dinero, ciérralo y avisa a un adulto."}),
+  el("p",{className:"tip",textContent:"De dónde sale este tema: "+origen+"."}))];
 }
 function jugar(){
  enMenu=false;

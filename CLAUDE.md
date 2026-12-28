@@ -5,7 +5,8 @@ Las reglas completas están en el `CLAUDE.md` del repositorio de la página prin
 ## Lo propio de este curso
 
 - `ejercicios.js` crea los 4 temas de siempre y arma las tandas. Los otros 13 temas se suman a `TEMAS` desde `numeros.js`, `geometria.js` (con el formato de los dibujos), `algebra.js` y `datos.js`. `explicaciones.js` dice qué recordar en cada tema y de dónde sale. `index.html` lo muestra e imprime.
-- Cada entrada de `TEMAS` es `[título, función, niveles, grupo]`. Si agregas un tema, agrega también su texto en `explicaciones.js` y su nombre en `RONDAS`, en el `index.html` de la página principal. No cambies la clave de un tema: el avance la usa.
+- `lecciones/` tiene la lección de cada tema y curso, que se ve antes de practicar, y `enlaces.js` las páginas para profundizar. Un ejemplo usa las mismas palabras que el ejercicio del generador: si cambias uno, cambia el otro y vuelve a comprobar su respuesta. Los enlaces se leen antes de agregarlos.
+- Cada entrada de `TEMAS` es `[título, función, niveles, grupo]`. Si agregas un tema, agrega también su texto en `explicaciones.js`, su lección y sus enlaces en `lecciones/`, y su nombre en `RONDAS`, en el `index.html` de la página principal. No cambies la clave de un tema: el avance la usa.
 - Un ejercicio con `op` tiene opciones y su respuesta `a` es un texto; solo una opción puede ser válida. `pais` marca lo que no sale del plan de Bolivia.
 - Las respuestas se calculan con fracciones exactas (`F`), no con decimales.
 - La misma semilla debe dar la misma hoja. Si cambias un generador, avisa que las hojas ya impresas con ese número pueden cambiar.
