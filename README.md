@@ -6,7 +6,7 @@ Con la cuenta que se abre en la página principal, los récords y las rondas de 
 alumno se guardan también en Supabase. El alumno empieza en su curso y puede practicar en los demás.
 
 El examen con certificado está en la página principal (`/examen.html`), pide cuenta de alumno y lo corrige el servidor.
-Hay uno por curso y usa solo los primeros cuatro temas de la tabla.
+Hay uno por curso, con todos los temas de la tabla que le tocan.
 
 ## Temas y de dónde salen
 
