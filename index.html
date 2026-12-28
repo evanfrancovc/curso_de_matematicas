@@ -31,6 +31,8 @@ a{color:#5b45e0}
 <main class="panel" id="app"></main>
 <div id="vista"></div>
 <script src="ejercicios.js"></script>
+<script src="/supabase.js"></script>
+<script src="cuenta.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 function el(tag,props,...kids){const n=Object.assign(document.createElement(tag),props||{});n.append(...kids);return n}
@@ -44,13 +46,14 @@ function lista(id,etiqueta,opciones){
  s.onchange=()=>{sel[id]=id==="nivel"?+s.value:s.value;wr("mate:eleccion",sel);menu()};
  return[el("label",{htmlFor:id,textContent:etiqueta}),s];
 }
-const recordKey=()=>`mate:record:${sel.nivel}:${sel.tema}`;
+const recordKey=()=>`${sel.nivel}:${sel.tema}`;
 function menu(){
  $("vista").replaceChildren();
- const r=rd(recordKey()),num=el("input",{id:"num",type:"number",min:1000,max:9999,value:semilla()});
+ const r=Cuenta.record(recordKey()),num=el("input",{id:"num",type:"number",min:1000,max:9999,value:semilla()});
  $("app").replaceChildren(
   el("p",{},el("a",{href:"/",textContent:"← Todos los cursos"})),
   el("h1",{textContent:"🔢 Curso de Matemáticas"}),
+  el("p",{className:"tip",textContent:Cuenta.texto()}),
   ...lista("nivel","Tu curso",NIVELES.map((t,i)=>[i,t])),
   ...lista("tema","Tema",Object.entries(TEMAS).map(([k,v])=>[k,v[0]])),
   btn("▶️ Practicar en pantalla (10 ejercicios)",jugar),
@@ -64,7 +67,7 @@ function jugar(){
  const lote=tanda(sel.tema,sel.nivel,10,semilla()*7919+Date.now()%7919),fallos=[];let i=0,bien=0;
  const paso=()=>{
   if(i>=lote.length){
-   const antes=rd(recordKey());if(antes==null||bien>antes)wr(recordKey(),bien);
+   Cuenta.guardar({f:new Date().toISOString(),nivel:sel.nivel,tema:sel.tema,bien,total:lote.length});
    $("app").replaceChildren(el("h1",{textContent:"¡Ronda terminada!"}),el("div",{className:"card ok"},el("p",{className:"preg",textContent:`${bien} / ${lote.length}`})),
     ...(fallos.length?[el("h2",{textContent:"Para repasar"}),...fallos.map(e=>el("p",{textContent:`${e.t} → ${mostrar(e.a,e.dec)}`}))]:[]),
     btn("Otra ronda",jugar),btn("Volver al menú",menu,"sec"));return;
@@ -102,6 +105,7 @@ function hoja(n){
   pagina(el("h2",{textContent:"Respuestas · "+titulo}),respuestas));
  $("app").replaceChildren(btn("← Menú",menu,"sec"),btn("🖨️ Imprimir",()=>window.print()),el("p",{className:"tip",textContent:"Imprime al 100 %. La segunda página tiene las respuestas: sepárala antes de resolver."}));
 }
+Cuenta.iniciar(()=>{if(!$("vista").hasChildNodes()&&$("nivel"))menu()});
 menu();
 </script>
 </body>
