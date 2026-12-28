@@ -1,6 +1,6 @@
 # Curso de Matemáticas: guía para agentes
 
-Las reglas completas están en el `CLAUDE.md` del repositorio de la página principal (`<usuario>.github.io`, del mismo dueño que este). **Léelo antes de cambiar algo.** La hoja de ruta está en `curso_de_ingles/HOJA_DE_RUTA.md`.
+Las reglas completas están en el `CLAUDE.md` del repositorio de la página principal (`<usuario>.github.io`, del mismo dueño que este). **Léelo antes de cambiar algo.** La hoja de ruta (`HOJA_DE_RUTA.md`) y el traspaso (`docs/TRASPASO.md`) están en ese mismo repositorio.
 
 ## Lo propio de este curso
 
@@ -10,7 +10,7 @@ Las reglas completas están en el `CLAUDE.md` del repositorio de la página prin
 - Los niveles van de 0 a 3: 5.º y 6.º de primaria, 1.º y 2.º de secundaria.
 - Después de un cambio, genera muchas tandas por tema y nivel y comprueba las respuestas de otra forma. Revisa que ningún enunciado se corte en la hoja.
 - El examen (`examen.html`, `examen.js`) solo muestra lo que manda la función del servidor `examen`, que lleva su propia copia de `ejercicios.js`. Si cambias un generador, avisa: la función se actualiza aparte. El navegador nunca decide la nota.
-- Los récords están en `localStorage` con el prefijo `mate:` y hoy no distinguen alumnos.
+- Récords y rondas se guardan por alumno (`cuenta.js`): `localStorage` con el prefijo `mate:` y `progress` con `course = "matematicas"`. El alumno queda fijo en su curso.
 
 ## Lo mínimo, si no puedes abrir las reglas completas
 
