@@ -106,8 +106,7 @@ function menu(){
   ...lista("tema","Tema",grupos()),
   ...explicacion(),
   btn("▶️ Practicar en pantalla (10 ejercicios)",jugar),
-  // El examen de hoy es de 6.º de primaria: no se muestra a alumnos de otro curso.
-  ...(fijo===null||fijo===1?[btn("🎓 Examen con certificado (6.º de primaria)",()=>{location.href="examen.html"},"sec")]:[]),
+  btn("🎓 Examen con certificado",()=>{location.href="/examen.html?curso=matematicas"},"sec"),
   el("p",{className:"tip",textContent:r!=null?`🏆 Tu récord aquí: ${r}/10`:"Todavía no tienes récord en este tema."}),
   el("h2",{textContent:"Hoja para imprimir"}),
   ...lista("papel","Papel de tu impresora",[["",[["carta","Carta"],["a4","A4"]]]]),
