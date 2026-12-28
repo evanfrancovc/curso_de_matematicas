@@ -21,6 +21,14 @@ a{color:#5b45e0}
 .hoja h2{font-size:16px;margin:0 0 5mm}
 .lista{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(10,20mm);grid-auto-flow:column;column-gap:8mm;font-size:13px;margin:0;padding:0;list-style:none}
 .lista li{overflow:hidden;break-inside:avoid}
+.lista svg{float:right;height:19mm;width:28.5mm;margin-left:2mm}
+.nota{font-size:11px;margin:4mm 0 0}
+svg{fill:none;stroke:#221d3f;stroke-width:1.4;stroke-linejoin:round}
+svg text{fill:#221d3f;stroke:none;font:600 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+svg .f{fill:#ebe7ff}svg .b{fill:#b9aef7}svg .g{stroke:#cfcbe0;stroke-width:.5}svg .d{stroke-dasharray:3 2.5}svg .n{fill:#221d3f;stroke:none}svg .sin{fill:#ebe7ff;stroke:none}
+.card svg{display:block;width:100%;max-width:330px;margin:8px auto 0}
+.etiqueta{display:inline-block;background:#fff3d6;border-radius:8px;padding:2px 8px;font-size:14px;margin:0 0 8px}
+summary{cursor:pointer;font-weight:600}
 .resp li{font-size:13px}
 #vista{overflow-x:auto}#vista:empty{display:none}
 @media print{body{background:#fff;padding:0}.panel{display:none}#vista{overflow:visible}.hoja{margin:0;box-shadow:none;min-height:0;break-after:page}.hoja:last-child{break-after:auto}}
@@ -33,6 +41,11 @@ a[href="/"]{display:inline-block;padding:12px 0}
 <main class="panel" id="app"></main>
 <div id="vista" role="region" aria-label="Hojas para imprimir" tabindex="0"></div>
 <script src="ejercicios.js"></script>
+<script src="numeros.js"></script>
+<script src="geometria.js"></script>
+<script src="algebra.js"></script>
+<script src="datos.js"></script>
+<script src="explicaciones.js"></script>
 <script src="/supabase.js"></script>
 <script src="/comun/v1/avance.js"></script>
 <script>
@@ -45,29 +58,70 @@ const sel=Object.assign({nivel:1,tema:"mezclado",papel:"carta"},rd("mate:eleccio
 const PAPEL={carta:{w:215.9,h:279.4,size:"letter"},a4:{w:210,h:297,size:"A4"}};
 let enMenu=true;
 const semilla=()=>1000+Math.floor(Math.random()*9000);
-function lista(id,etiqueta,opciones){
- const s=el("select",{id});opciones.forEach(([v,t])=>s.add(new Option(t,v)));s.value=sel[id];
+// Dibuja la figura de un ejercicio (el formato está en geometria.js).
+function dibujar(f){
+ const n=(t,a,txt)=>{const x=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)if(a[k]!==undefined&&a[k]!=="")x.setAttribute(k,a[k]);if(txt!=null)x.textContent=txt;return x};
+ const s=n("svg",{viewBox:`0 0 ${f.w} ${f.h}`,role:"img","aria-label":"Dibujo del ejercicio. Textos: "+f.p.filter(p=>p[0]==="t").map(p=>p[3]).join(", ")});
+ for(const [t,...v] of f.p){
+  if(t==="l")s.append(n("line",{x1:v[0],y1:v[1],x2:v[2],y2:v[3],class:v[4]}));
+  if(t==="p")s.append(n("polygon",{points:v[0].map(q=>q.join()).join(" "),class:v[1]}));
+  if(t==="c")s.append(n("circle",{cx:v[0],cy:v[1],r:v[2],class:v[3]}));
+  if(t==="e")s.append(n("ellipse",{cx:v[0],cy:v[1],rx:v[2],ry:v[3],class:v[4]}));
+  if(t==="a"){const [x,y,r,a,b]=v,p=g=>`${x+r*Math.cos(g*Math.PI/180)} ${y-r*Math.sin(g*Math.PI/180)}`;s.append(n("path",{d:`M${p(a)}A${r} ${r} 0 ${b-a>180?1:0} 0 ${p(b)}`}))}
+  if(t==="t")s.append(n("text",{x:v[0],y:v[1]},v[2]));
+ }
+ return s;
+}
+// La respuesta es un texto si el ejercicio tiene opciones.
+const respuesta=e=>e.op?e.a:mostrar(e.a,e.dec);
+// grupos: [[nombre, [[valor, texto], ...]], ...]. Sin nombre, las opciones van sueltas.
+function lista(id,etiqueta,grupos){
+ const s=el("select",{id});
+ grupos.forEach(([nombre,l])=>{const o=l.map(([v,t])=>new Option(t,v));s.append(...(nombre?[el("optgroup",{label:nombre},...o)]:o))});s.value=sel[id];
  s.onchange=()=>{sel[id]=id==="nivel"?+s.value:s.value;wr("mate:eleccion",sel);menu()};
  return[el("label",{htmlFor:id,textContent:etiqueta}),s];
 }
+// Los temas del curso elegido, por grupos. "Todo mezclado" va primero.
+function grupos(){
+ const g=new Map([["",[["mezclado",TEMAS.mezclado[0]]]]]);
+ temasDe(sel.nivel).filter(k=>k!=="mezclado").forEach(k=>{const n=TEMAS[k][3]||"Números";if(!g.has(n))g.set(n,[]);g.get(n).push([k,TEMAS[k][0]])});
+ return[...g];
+}
+let propio=null; // Curso del alumno que entró.
 const recordKey=()=>`${sel.nivel}:${sel.tema}`;
 function menu(){
  $("vista").replaceChildren();enMenu=true;
- const fijo=Cuenta.nivelFijo();if(fijo!==null)sel.nivel=fijo;
+ // El alumno empieza siempre en su curso, pero puede practicar en cualquiera.
+ const fijo=Cuenta.nivelFijo();if(fijo!==propio){propio=fijo;if(fijo!==null)sel.nivel=fijo}
+ if(!temasDe(sel.nivel).includes(sel.tema))sel.tema="mezclado";
+ const niveles=NIVELES.map((t,i)=>[i,i===fijo?`⭐ ${t} (tu curso)`:t]);
+ if(fijo!==null)niveles.unshift(...niveles.splice(fijo,1));
  const r=Cuenta.record(recordKey()),num=el("input",{id:"num",type:"number",min:1000,max:9999,value:semilla()});
  $("app").replaceChildren(
   el("p",{},el("a",{href:"/",textContent:"← Todos los cursos"})),
   el("h1",{textContent:"🔢 Curso de Matemáticas"}),
   el("p",{className:"tip",textContent:Cuenta.texto()}),
-  ...(fijo===null?lista("nivel","Tu curso",NIVELES.map((t,i)=>[i,t])):[el("p",{},el("strong",{textContent:"Tu curso: "+NIVELES[fijo]}))]),
-  ...lista("tema","Tema",Object.entries(TEMAS).map(([k,v])=>[k,v[0]])),
+  ...lista("nivel",fijo===null?"Tu curso":"Curso para practicar",[["",niveles]]),
+  ...(fijo!==null&&fijo!==sel.nivel?[el("p",{className:"tip",textContent:`Estás practicando en otro curso. El tuyo es ${NIVELES[fijo]}.`}),btn("⭐ Volver a mi curso",()=>{sel.nivel=fijo;wr("mate:eleccion",sel);menu()},"sec")]:[]),
+  ...lista("tema","Tema",grupos()),
+  ...explicacion(),
   btn("▶️ Practicar en pantalla (10 ejercicios)",jugar),
   btn("🎓 Examen con certificado",()=>{location.href="/examen.html?curso=matematicas"},"sec"),
   el("p",{className:"tip",textContent:r!=null?`🏆 Tu récord aquí: ${r}/10`:"Todavía no tienes récord en este tema."}),
   el("h2",{textContent:"Hoja para imprimir"}),
-  ...lista("papel","Papel de tu impresora",[["carta","Carta"],["a4","A4"]]),
+  ...lista("papel","Papel de tu impresora",[["",[["carta","Carta"],["a4","A4"]]]]),
   el("label",{htmlFor:"num",textContent:"Número de hoja (el mismo número repite la misma hoja)"}),num,
   btn("📄 Preparar hoja de 20",()=>hoja(Math.min(9999,Math.max(1000,Math.floor(+num.value)||semilla()))),"sec"));
+}
+// Lo que hay que recordar del tema, con un ejemplo resuelto.
+function explicacion(){
+ const i=(IDEAS[sel.tema]||{})[sel.nivel];if(!i)return[];
+ const e=tanda(sel.tema,sel.nivel,1,semilla())[0];
+ return[el("details",{className:"card"},el("summary",{textContent:"📘 Qué recordar, con un ejemplo"}),
+  el("ul",{},...i.slice(1).map(t=>el("li",{textContent:t}))),
+  el("p",{},el("strong",{textContent:"Ejemplo: "}),e.t),...(e.fig?[dibujar(e.fig)]:[]),
+  el("p",{textContent:`💡 ${e.exp} Respuesta: ${respuesta(e)}`}),
+  el("p",{className:"tip",textContent:"De dónde sale: "+i[0]+"."}))];
 }
 function jugar(){
  enMenu=false;
@@ -76,7 +130,7 @@ function jugar(){
   if(i>=lote.length){
    Cuenta.guardar({f:new Date().toISOString(),nivel:sel.nivel,tema:sel.tema,bien,total:lote.length});
    $("app").replaceChildren(el("h1",{textContent:"¡Ronda terminada!"}),el("div",{className:"card ok"},el("p",{className:"preg",textContent:`${bien} / ${lote.length}`})),
-    ...(fallos.length?[el("h2",{textContent:"Para repasar"}),...fallos.map(e=>el("p",{textContent:`${e.t} → ${mostrar(e.a,e.dec)}`}))]:[]),
+    ...(fallos.length?[el("h2",{textContent:"Para repasar"}),...fallos.map(e=>el("p",{textContent:`${e.t} → ${respuesta(e)}`}))]:[]),
     btn("Otra ronda",jugar),btn("Volver al menú",menu,"sec"));return;
   }
   const e=lote[i],inp=el("input",{type:"text",autocomplete:"off",placeholder:"Tu respuesta"});inp.setAttribute("aria-label","Tu respuesta");
@@ -85,9 +139,12 @@ function jugar(){
   const comprobar=()=>{
    if(listo)return;const v=leer(inp.value);
    if(!v){aviso.textContent="Escribe un número, por ejemplo −5, 3/4 o 0,75.";return}
-   listo=true;inp.disabled=true;aviso.textContent="";ok.hidden=true;const acierto=igual(v,e.a);if(acierto)bien++;else fallos.push(e);
+   inp.disabled=true;corregir(igual(v,e.a));
+  };
+  const corregir=acierto=>{
+   listo=true;aviso.textContent="";ok.hidden=true;if(acierto)bien++;else fallos.push(e);
    const sig=btn("Continuar",()=>{i++;paso()});
-   const fb=el("div",{className:"card "+(acierto?"ok":"bad")},el("p",{textContent:acierto?"¡Correcto! 🎉":`Casi. La respuesta es ${mostrar(e.a,e.dec)}`}),el("p",{textContent:"💡 "+e.exp}));
+   const fb=el("div",{className:"card "+(acierto?"ok":"bad")},el("p",{textContent:acierto?"¡Correcto! 🎉":`Casi. La respuesta es ${respuesta(e)}`}),el("p",{textContent:"💡 "+e.exp}));
    fb.setAttribute("role","status");$("app").append(fb,sig);sig.focus();
   };
   const ok=btn("Comprobar",comprobar);
@@ -95,8 +152,11 @@ function jugar(){
   // El teclado numérico del celular no tiene "−" ni "/", por eso hay botones.
   const signos=el("div",{},btn("− (negativo)",()=>{inp.value=inp.value.startsWith("-")?inp.value.slice(1):"-"+inp.value;inp.focus()},"sec"),btn("/ (fracción)",()=>{inp.value+="/";inp.focus()},"sec"));
   signos.style.cssText="display:flex;gap:8px";
-  $("app").replaceChildren(btn("← Menú",menu,"sec"),el("h1",{textContent:TEMAS[sel.tema][0]}),el("p",{textContent:`Ejercicio ${i+1} de ${lote.length}`}),el("div",{className:"card"},el("p",{className:"preg",textContent:e.t})),el("p",{},inp),signos,aviso,ok);
-  inp.focus();
+  const opciones=(e.op||[]).map(o=>{const b=btn(o,()=>{if(listo)return;b.classList.add(o===e.a?"ok":"bad");opciones.forEach(x=>x.disabled=true);corregir(o===e.a)},"sec");return b});
+  $("app").replaceChildren(btn("← Menú",menu,"sec"),el("h1",{textContent:TEMAS[sel.tema][0]}),el("p",{textContent:`Ejercicio ${i+1} de ${lote.length}`}),
+   el("div",{className:"card"},...(e.pais?[el("p",{className:"etiqueta",textContent:`🌏 Tema del programa de ${e.pais}`})]:[]),el("p",{className:"preg",textContent:e.t}),...(e.fig?[dibujar(e.fig)]:[])),
+   ...(e.op?opciones:[el("p",{},inp),signos,aviso,ok]));
+  (e.op?opciones[0]:inp).focus();
  };
  paso();
 }
@@ -106,10 +166,11 @@ function hoja(n){
  $("papelcss").textContent=`@page{size:${p.size};margin:0}`;
  const titulo=`Matemáticas · ${NIVELES[sel.nivel]} · ${TEMAS[sel.tema][0]} · Hoja ${n}`;
  const pagina=(...kids)=>{const h=el("section",{className:"hoja"},...kids);h.style.setProperty("--w",p.w+"mm");h.style.setProperty("--h",p.h+"mm");return h};
- const ejercicios=el("ul",{className:"lista"},...lote.map((e,i)=>el("li",{textContent:`${i+1}) ${e.t}${e.t.endsWith("?")?"":" ="}`})));
- const respuestas=el("ul",{className:"lista resp"},...lote.map((e,i)=>el("li",{textContent:`${i+1}) ${mostrar(e.a,e.dec)}`})));
+ const ejercicios=el("ul",{className:"lista"},...lote.map((e,i)=>el("li",{},...(e.fig?[dibujar(e.fig)]:[]),`${i+1}) ${e.pais?"◆ ":""}${e.t}${e.frase||e.t.endsWith("?")?"":" ="}`)));
+ const respuestas=el("ul",{className:"lista resp"},...lote.map((e,i)=>el("li",{textContent:`${i+1}) ${respuesta(e)}`})));
  $("vista").replaceChildren(
-  pagina(el("div",{className:"cab"},el("span",{textContent:"Nombre: ______________________"}),el("span",{textContent:"Fecha: ______________"})),el("h2",{textContent:titulo}),ejercicios),
+  pagina(el("div",{className:"cab"},el("span",{textContent:"Nombre: ______________________"}),el("span",{textContent:"Fecha: ______________"})),el("h2",{textContent:titulo}),ejercicios,
+   ...(lote.some(e=>e.pais||e.fig)?[el("p",{className:"nota",textContent:(lote.some(e=>e.pais)?"◆ Tema del programa de Singapur, no del plan de Bolivia. ":"")+(lote.some(e=>e.fig)?"Resuelve con los números del dibujo, no midiendo con la regla.":"")})]:[])),
   pagina(el("h2",{textContent:"Respuestas · "+titulo}),respuestas));
  $("app").replaceChildren(btn("← Menú",menu,"sec"),el("h1",{textContent:"Hoja para imprimir"}),btn("🖨️ Imprimir",()=>window.print()),el("p",{className:"tip",textContent:"Imprime al 100 %. La segunda página tiene las respuestas: sepárala antes de resolver."}));
 }
