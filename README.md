@@ -8,6 +8,15 @@ alumno se guardan también en Supabase. El alumno empieza en su curso y puede pr
 El examen con certificado está en la página principal (`/examen.html`), pide cuenta de alumno y lo corrige el servidor.
 Hay uno por curso, con todos los temas de la tabla que le tocan.
 
+## Lecciones
+
+Antes de los ejercicios, cada tema tiene una lección por curso (59 en total): explicación desde cero, con dibujos cuando ayudan,
+ejemplos resueltos paso a paso como los que salen después, errores comunes, un resumen y enlaces para profundizar. Los textos son propios.
+
+Los enlaces van a páginas gratuitas en español de [Disfruta las Matemáticas](https://www.disfrutalasmatematicas.com/), [PhET](https://phet.colorado.edu/es/),
+[Khan Academy](https://es.khanacademy.org/) y la [Secretaría de Educación de México](https://nuevaescuelamexicana.sep.gob.mx/). Se leyeron uno por uno el 28 de diciembre de 2026.
+De las simulaciones y los videos se leyó la página que los presenta. Son sitios ajenos: pueden cambiar o mostrar publicidad.
+
 ## Temas y de dónde salen
 
 B: plan de Bolivia. S: ampliación con el programa de Singapur (en pantalla y en las hojas lleva una marca).
