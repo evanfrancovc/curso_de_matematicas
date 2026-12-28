@@ -124,12 +124,17 @@ function proporciones(g,L){
 
 const NIVELES=["5.º de primaria","6.º de primaria","1.º de secundaria","2.º de secundaria"];
 const TEMAS={enteros:["Números enteros",enteros],operaciones:["Las 4 operaciones",operaciones],fracciones:["Fracciones y decimales",fracciones],proporciones:["Regla de tres y porcentajes",proporciones],mezclado:["Todo mezclado",null]};
+// Cada entrada de TEMAS es [título, función, niveles, grupo]. Sin niveles, el tema existe en los cuatro.
+// Los temas nuevos se suman desde numeros.js, geometria.js, algebra.js y datos.js.
+const temasDe=nivel=>Object.keys(TEMAS).filter(k=>!TEMAS[k][2]||TEMAS[k][2].includes(nivel));
 // Una tanda de "n" ejercicios sin repetir. Con la misma semilla salen los mismos.
 function tanda(tema,nivel,n,semilla){
- const g=azar(semilla),claves=Object.keys(TEMAS).filter(k=>k!=="mezclado"),out=[],vistos=new Set();
+ const g=azar(semilla),out=[],vistos=new Set();let claves=[tema];
+ // Mezclado: todos los temas del curso, en un orden que cambia con la semilla.
+ if(tema==="mezclado"){claves=temasDe(nivel).filter(k=>k!=="mezclado");for(let i=claves.length-1;i>0;i--){const j=g.de(0,i);[claves[i],claves[j]]=[claves[j],claves[i]]}}
  for(let i=0;out.length<n&&i<n*50;i++){
-  const k=tema==="mezclado"?claves[out.length%claves.length]:tema,e=TEMAS[k][1](g,nivel);
-  if(!vistos.has(e.t)){vistos.add(e.t);out.push(e)}
+  const e=TEMAS[claves[out.length%claves.length]][1](g,nivel),clave=e.t+JSON.stringify(e.fig||"");
+  if(!vistos.has(clave)){vistos.add(clave);out.push(e)}
  }
  return out;
 }
