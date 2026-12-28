@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curso de Matemáticas</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f3f1ff;color:#221d3f;margin:0;padding:16px}
+.panel{max-width:640px;margin:0 auto}
+label{display:block;font-weight:600;margin:12px 0 4px}
+select,input,button{font:inherit;padding:10px;border-radius:10px;border:2px solid #dad5f5;background:#fff;color:inherit;width:100%;box-sizing:border-box}
+button{background:#5b45e0;color:#fff;border-color:#5b45e0;font-weight:700;margin-top:12px;cursor:pointer}
+button.sec{background:#fff;color:#5b45e0}
+a{color:#5b45e0}
+.card{background:#fff;border:2px solid #dad5f5;border-radius:14px;padding:16px;margin-top:12px}
+.ok{border-color:#2e9e5b;background:#eafaf0}.bad{border-color:#d9534f;background:#fdeeee}
+.preg{font-size:26px;font-weight:700}
+.tip{color:#6a6590;font-size:14px}
+.hoja{background:#fff;margin:16px auto;box-sizing:border-box;padding:14mm;box-shadow:0 2px 12px #0002;width:var(--w);min-height:var(--h);color:#000}
+.cab{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5mm}
+.hoja h2{font-size:16px;margin:0 0 5mm}
+.lista{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(10,20mm);grid-auto-flow:column;column-gap:8mm;font-size:13px;margin:0;padding:0;list-style:none}
+.lista li{overflow:hidden;break-inside:avoid}
+.resp li{font-size:13px}
+#vista{overflow-x:auto}
+@media print{body{background:#fff;padding:0}.panel{display:none}#vista{overflow:visible}.hoja{margin:0;box-shadow:none;min-height:0;break-after:page}.hoja:last-child{break-after:auto}}
+</style>
+<style id="papelcss"></style>
+</head>
+<body>
+<main class="panel" id="app"></main>
+<div id="vista"></div>
+<script src="ejercicios.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,props,...kids){const n=Object.assign(document.createElement(tag),props||{});n.append(...kids);return n}
+const btn=(textContent,onclick,className)=>el("button",{type:"button",textContent,onclick,className:className||""});
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const sel=Object.assign({nivel:1,tema:"mezclado",papel:"carta"},rd("mate:eleccion"));
+const PAPEL={carta:{w:215.9,h:279.4,size:"letter"},a4:{w:210,h:297,size:"A4"}};
+const semilla=()=>1000+Math.floor(Math.random()*9000);
+function lista(id,etiqueta,opciones){
+ const s=el("select",{id});opciones.forEach(([v,t])=>s.add(new Option(t,v)));s.value=sel[id];
+ s.onchange=()=>{sel[id]=id==="nivel"?+s.value:s.value;wr("mate:eleccion",sel);menu()};
+ return[el("label",{htmlFor:id,textContent:etiqueta}),s];
+}
+const recordKey=()=>`mate:record:${sel.nivel}:${sel.tema}`;
+function menu(){
+ $("vista").replaceChildren();
+ const r=rd(recordKey()),num=el("input",{id:"num",type:"number",min:1000,max:9999,value:semilla()});
+ $("app").replaceChildren(
+  el("p",{},el("a",{href:"/",textContent:"← Todos los cursos"})),
+  el("h1",{textContent:"🔢 Curso de Matemáticas"}),
+  ...lista("nivel","Tu curso",NIVELES.map((t,i)=>[i,t])),
+  ...lista("tema","Tema",Object.entries(TEMAS).map(([k,v])=>[k,v[0]])),
+  btn("▶️ Practicar en pantalla (10 ejercicios)",jugar),
+  el("p",{className:"tip",textContent:r!=null?`🏆 Tu récord aquí: ${r}/10`:"Todavía no tienes récord en este tema."}),
+  el("h2",{textContent:"Hoja para imprimir"}),
+  ...lista("papel","Papel de tu impresora",[["carta","Carta"],["a4","A4"]]),
+  el("label",{htmlFor:"num",textContent:"Número de hoja (el mismo número repite la misma hoja)"}),num,
+  btn("📄 Preparar hoja de 20",()=>hoja(Math.min(9999,Math.max(1000,Math.floor(+num.value)||semilla()))),"sec"));
+}
+function jugar(){
+ const lote=tanda(sel.tema,sel.nivel,10,semilla()*7919+Date.now()%7919),fallos=[];let i=0,bien=0;
+ const paso=()=>{
+  if(i>=lote.length){
+   const antes=rd(recordKey());if(antes==null||bien>antes)wr(recordKey(),bien);
+   $("app").replaceChildren(el("h1",{textContent:"¡Ronda terminada!"}),el("div",{className:"card ok"},el("p",{className:"preg",textContent:`${bien} / ${lote.length}`})),
+    ...(fallos.length?[el("h2",{textContent:"Para repasar"}),...fallos.map(e=>el("p",{textContent:`${e.t} → ${mostrar(e.a,e.dec)}`}))]:[]),
+    btn("Otra ronda",jugar),btn("Volver al menú",menu,"sec"));return;
+  }
+  const e=lote[i],inp=el("input",{type:"text",autocomplete:"off",placeholder:"Tu respuesta"});inp.setAttribute("aria-label","Tu respuesta");
+  const aviso=el("p",{className:"tip",textContent:"Puedes escribir −5, 3/4 o 0,75. No uses separador de miles."});aviso.setAttribute("role","status");
+  let listo=false;
+  const comprobar=()=>{
+   if(listo)return;const v=leer(inp.value);
+   if(!v){aviso.textContent="Escribe un número, por ejemplo −5, 3/4 o 0,75.";return}
+   listo=true;inp.disabled=true;aviso.textContent="";ok.hidden=true;const acierto=igual(v,e.a);if(acierto)bien++;else fallos.push(e);
+   const sig=btn("Continuar",()=>{i++;paso()});
+   const fb=el("div",{className:"card "+(acierto?"ok":"bad")},el("p",{textContent:acierto?"¡Correcto! 🎉":`Casi. La respuesta es ${mostrar(e.a,e.dec)}`}),el("p",{textContent:"💡 "+e.exp}));
+   fb.setAttribute("role","status");$("app").append(fb,sig);sig.focus();
+  };
+  const ok=btn("Comprobar",comprobar);
+  inp.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();comprobar()}};
+  // El teclado numérico del celular no tiene "−" ni "/", por eso hay botones.
+  const signos=el("div",{},btn("− (negativo)",()=>{inp.value=inp.value.startsWith("-")?inp.value.slice(1):"-"+inp.value;inp.focus()},"sec"),btn("/ (fracción)",()=>{inp.value+="/";inp.focus()},"sec"));
+  signos.style.cssText="display:flex;gap:8px";
+  $("app").replaceChildren(btn("← Menú",menu,"sec"),el("p",{textContent:`Ejercicio ${i+1} de ${lote.length}`}),el("div",{className:"card"},el("p",{className:"preg",textContent:e.t})),el("p",{},inp),signos,aviso,ok);
+  inp.focus();
+ };
+ paso();
+}
+function hoja(n){
+ const p=PAPEL[sel.papel],lote=tanda(sel.tema,sel.nivel,20,n);
+ $("papelcss").textContent=`@page{size:${p.size};margin:0}`;
+ const titulo=`Matemáticas · ${NIVELES[sel.nivel]} · ${TEMAS[sel.tema][0]} · Hoja ${n}`;
+ const pagina=(...kids)=>{const h=el("section",{className:"hoja"},...kids);h.style.setProperty("--w",p.w+"mm");h.style.setProperty("--h",p.h+"mm");return h};
+ const ejercicios=el("ul",{className:"lista"},...lote.map((e,i)=>el("li",{textContent:`${i+1}) ${e.t}${e.t.endsWith("?")?"":" ="}`})));
+ const respuestas=el("ul",{className:"lista resp"},...lote.map((e,i)=>el("li",{textContent:`${i+1}) ${mostrar(e.a,e.dec)}`})));
+ $("vista").replaceChildren(
+  pagina(el("div",{className:"cab"},el("span",{textContent:"Nombre: ______________________"}),el("span",{textContent:"Fecha: ______________"})),el("h2",{textContent:titulo}),ejercicios),
+  pagina(el("h2",{textContent:"Respuestas · "+titulo}),respuestas));
+ $("app").replaceChildren(btn("← Menú",menu,"sec"),btn("🖨️ Imprimir",()=>window.print()),el("p",{className:"tip",textContent:"Imprime al 100 %. La segunda página tiene las respuestas: sepárala antes de resolver."}));
+}
+menu();
+</script>
+</body>
+</html>
