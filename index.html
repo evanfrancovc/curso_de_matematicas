@@ -57,6 +57,7 @@ function menu(){
   ...lista("nivel","Tu curso",NIVELES.map((t,i)=>[i,t])),
   ...lista("tema","Tema",Object.entries(TEMAS).map(([k,v])=>[k,v[0]])),
   btn("▶️ Practicar en pantalla (10 ejercicios)",jugar),
+  btn("🎓 Examen con certificado (6.º de primaria)",()=>{location.href="examen.html"},"sec"),
   el("p",{className:"tip",textContent:r!=null?`🏆 Tu récord aquí: ${r}/10`:"Todavía no tienes récord en este tema."}),
   el("h2",{textContent:"Hoja para imprimir"}),
   ...lista("papel","Papel de tu impresora",[["carta","Carta"],["a4","A4"]]),

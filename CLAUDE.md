@@ -9,6 +9,7 @@ Las reglas completas están en el `CLAUDE.md` del repositorio de la página prin
 - La misma semilla debe dar la misma hoja. Si cambias un generador, avisa que las hojas ya impresas con ese número pueden cambiar.
 - Los niveles van de 0 a 3: 5.º y 6.º de primaria, 1.º y 2.º de secundaria.
 - Después de un cambio, genera muchas tandas por tema y nivel y comprueba las respuestas de otra forma. Revisa que ningún enunciado se corte en la hoja.
+- El examen (`examen.html`, `examen.js`) solo muestra lo que manda la función del servidor `examen`, que lleva su propia copia de `ejercicios.js`. Si cambias un generador, avisa: la función se actualiza aparte. El navegador nunca decide la nota.
 - Los récords están en `localStorage` con el prefijo `mate:` y hoy no distinguen alumnos.
 
 ## Lo mínimo, si no puedes abrir las reglas completas
