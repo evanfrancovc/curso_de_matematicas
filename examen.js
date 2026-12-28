@@ -17,7 +17,7 @@ async function servidor(body){
  throw new Error(mensaje);
 }
 function certificado(c){
- return el("div",{className:"card ok"},el("p",{className:"preg",textContent:"🏅 Certificado"}),p(c.titulo),p(`${c.apodo} · ${c.nota} de ${c.total} · ${new Date(c.emitido).toLocaleDateString("es")}`),p("Código: "+c.codigo));
+ return el("div",{className:"card ok"},el("p",{className:"preg",textContent:"🏅 Certificado"}),p(c.titulo),p(`${c.apodo||"Nombre pendiente: lo escribe tu papá o tu mamá en la página principal"} · ${c.nota} de ${c.total} · ${new Date(c.emitido).toLocaleDateString("es")}`),p("Código: "+c.codigo));
 }
 async function inicio(){
  clearInterval(reloj);
