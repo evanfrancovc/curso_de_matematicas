@@ -14,6 +14,7 @@ Las reglas completas están en el `CLAUDE.md` del repositorio de la página prin
 - Después de un cambio, genera muchas tandas por tema y nivel y comprueba las respuestas de otra forma. Revisa que ningún enunciado se corte en la hoja.
 - El examen está en el repositorio de la página principal (`examen.html`, `examen.js`); aquí `examen.html` solo lleva allá. Solo muestra lo que manda la función del servidor `examen`, que lleva su propia copia de los generadores (`matematicas.js`). Si cambias un generador, avisa: la función se actualiza aparte. El navegador nunca decide la nota.
 - Récords y rondas se guardan por alumno con `comun/v1/avance.js` de la página principal: `localStorage` con el prefijo `mate:` y `progress` con `course = "matematicas"`. Con su cuenta, el alumno empieza siempre en su curso y puede practicar en los demás (decisión del 👨); cada récord y ronda guarda en qué curso fue.
+- `manual.html` es el manual para quien usa el curso (alumnos y papás); su estilo está en `comun/v1/manual.css` de la página principal. Si cambias un botón, una pantalla o una regla del curso, corrige también el manual. Cabe en dos hojas.
 
 ## Lo mínimo, si no puedes abrir las reglas completas
 
