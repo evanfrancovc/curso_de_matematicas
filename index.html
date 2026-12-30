@@ -115,12 +115,20 @@ function menu(){
   ...lista("tema","Tema",grupos()),
   ...aprende(),
   Object.assign(btn("▶️ Practicar en pantalla (10 ejercicios)",jugar),{id:"practicar"}),
-  btn("🎓 Examen con certificado",()=>{location.href="/examen.html?curso=matematicas"},"sec"),
   el("p",{className:"tip",textContent:r!=null?`🏆 Tu récord aquí: ${r}/10`:"Todavía no tienes récord en este tema."}),
-  el("h2",{textContent:"Hoja para imprimir"}),
+  el("h2",{textContent:"Hoja para imprimir (opcional)"}),
+  el("p",{className:"tip",textContent:"Es práctica extra en papel. Para la meta de tu plan de hoy cuenta la ronda en pantalla."}),
   ...lista("papel","Papel de tu impresora",[["",[["carta","Carta"],["a4","A4"]]]]),
   el("label",{htmlFor:"num",textContent:"Número de hoja (el mismo número repite la misma hoja)"}),num,
-  btn("📄 Preparar hoja de 20",()=>hoja(Math.min(9999,Math.max(1000,Math.floor(+num.value)||semilla()))),"sec"));
+  btn("📄 Preparar hoja de 20",()=>hoja(Math.min(9999,Math.max(1000,Math.floor(+num.value)||semilla()))),"sec"),
+  ...examenFinal());
+}
+// El examen es de todo el curso, no de un tema: solo sale en "Todo mezclado".
+function examenFinal(){
+ if(sel.tema!=="mezclado")return[];
+ return[el("section",{className:"card"},el("h2",{textContent:"🎓 Examen final del curso"}),
+  el("p",{textContent:"No es parte de la tarea del día. Tiene 20 preguntas de todos los temas de tu curso escolar. Ríndelo cuando ya los hayas practicado."}),
+  btn("🎓 Ir al examen final con certificado",()=>{location.href="/examen.html?curso=matematicas"},"sec"))];
 }
 // La lección del tema elegido: explicación, ejemplos, errores comunes, resumen y enlaces. Está en lecciones/.
 function aprende(){
