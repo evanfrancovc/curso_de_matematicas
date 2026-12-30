@@ -37,6 +37,7 @@ summary{cursor:pointer;font-weight:600}
 @media print{body{background:#fff;padding:0}.panel{display:none}#vista{overflow:visible}.hoja{margin:0;box-shadow:none;min-height:0;break-after:page}.hoja:last-child{break-after:auto}}
 /* Alto para tocarlo con el dedo */
 a[href="/"]{display:inline-block;padding:12px 0}
+.barra-curso{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px}.barra-curso a{display:inline-block;padding:12px 0}
 </style>
 <style id="papelcss"></style>
 </head>
@@ -106,7 +107,7 @@ function menu(){
  if(fijo!==null)niveles.unshift(...niveles.splice(fijo,1));
  const r=Cuenta.record(recordKey()),num=el("input",{id:"num",type:"number",min:1000,max:9999,value:semilla()});
  $("app").replaceChildren(
-  el("p",{},el("a",{href:"/",textContent:"← Todos los cursos"})),
+  el("p",{className:"barra-curso"},el("a",{href:"/",textContent:"← Todos los cursos"}),el("a",{href:"manual.html",textContent:"📘 Manual"})),
   el("h1",{textContent:"🔢 Curso de Matemáticas"}),
   el("p",{className:"tip",textContent:Cuenta.texto()}),
   ...lista("nivel",fijo===null?"Tu curso":"Curso para practicar",[["",niveles]]),
